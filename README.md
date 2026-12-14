@@ -6,9 +6,12 @@ The goal: describe your upgrades and income in a config file, simulate a
 player, and see how long each stage takes and where progress stalls, before
 you build any of it in a game engine.
 
-**Status: early.** Only the cost curve models exist so far. See the roadmap.
+**Status: early.** Cost curves and generators exist so far. There is no
+simulation loop yet. See the roadmap.
 
 ## What works today
+
+### Cost curves
 
 Cost curves answer three questions about an upgrade:
 
@@ -33,6 +36,26 @@ Three curves are included:
 Linear and exponential curves use closed forms for bulk buying, so "buy max"
 does not loop over every purchase.
 
+### Generators
+
+A generator is something the player buys that earns currency every second.
+
+```python
+from idlesim import ExponentialCost, Generator, seconds_until_affordable, total_income
+
+farm = Generator("farm", ExponentialCost(base=10, growth=1.5), income=2)
+mine = Generator("mine", ExponentialCost(base=100, growth=1.2), income=15)
+
+owned = {"farm": 3, "mine": 2}
+income = total_income([farm, mine], owned)   # 36 per second
+
+farm.payback_seconds(3)   # seconds for the 4th farm to earn back its price
+seconds_until_affordable(mine.cost.cost(2), balance=40, income=income)
+```
+
+`payback_seconds` is the number to compare when deciding what to buy next:
+the generator with the shortest payback is usually the better purchase.
+
 ## Running the tests
 
 Python 3.10 or newer, no other packages needed.
@@ -44,7 +67,7 @@ python -m unittest
 ## Roadmap
 
 - [x] Cost curves
-- [ ] Generators and income per second
+- [x] Generators and income per second
 - [ ] A player model with buying strategies (cheapest first, best payback)
 - [ ] The simulation loop and time-to-reach reports
 - [ ] Config files, so a game is described as data
