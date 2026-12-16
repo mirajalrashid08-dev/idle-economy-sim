@@ -6,8 +6,8 @@ The goal: describe your upgrades and income in a config file, simulate a
 player, and see how long each stage takes and where progress stalls, before
 you build any of it in a game engine.
 
-**Status: early.** Cost curves and generators exist so far. There is no
-simulation loop yet. See the roadmap.
+**Status: early.** Cost curves, generators and a player model exist so far.
+There is no simulation loop yet. See the roadmap.
 
 ## What works today
 
@@ -56,6 +56,27 @@ seconds_until_affordable(mine.cost.cost(2), balance=40, income=income)
 `payback_seconds` is the number to compare when deciding what to buy next:
 the generator with the shortest payback is usually the better purchase.
 
+### The player and buying strategies
+
+A `Player` holds a balance and what they own. A strategy decides what they
+save up for next.
+
+```python
+from idlesim import BestPayback, CheapestFirst, Player
+
+player = Player(balance=50)
+player.buy(farm)                  # returns the price paid
+player.earn(30, [farm, mine])     # 30 seconds of income
+
+CheapestFirst().choose([farm, mine], player)  # lowest next price
+BestPayback().choose([farm, mine], player)    # fastest to earn its price back
+```
+
+The two strategies often disagree, which is the point: running the same game
+with each shows how much a player's choices change the pace. Ties go to the
+generator listed first, so results are repeatable. Write your own by
+subclassing `Strategy` and defining `choose`.
+
 ## Running the tests
 
 Python 3.10 or newer, no other packages needed.
@@ -68,7 +89,7 @@ python -m unittest
 
 - [x] Cost curves
 - [x] Generators and income per second
-- [ ] A player model with buying strategies (cheapest first, best payback)
+- [x] A player model with buying strategies (cheapest first, best payback)
 - [ ] The simulation loop and time-to-reach reports
 - [ ] Config files, so a game is described as data
 - [ ] Command-line interface
