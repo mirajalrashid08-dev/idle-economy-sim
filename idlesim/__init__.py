@@ -3,6 +3,7 @@
 from idlesim.curves import CostCurve, ExponentialCost, LinearCost, PolynomialCost
 from idlesim.generators import Generator, seconds_until_affordable, total_income
 from idlesim.player import BestPayback, CheapestFirst, Player, Strategy
+from idlesim.simulate import Purchase, Run, StopReason, simulate
 
 __all__ = [
     "BestPayback",
@@ -13,8 +14,12 @@ __all__ = [
     "LinearCost",
     "Player",
     "PolynomialCost",
+    "Purchase",
+    "Run",
+    "StopReason",
     "Strategy",
     "seconds_until_affordable",
+    "simulate",
     "total_income",
 ]
 __version__ = "0.1.0"

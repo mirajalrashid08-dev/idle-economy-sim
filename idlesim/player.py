@@ -111,6 +111,9 @@ class BestPayback(Strategy):
 
     Close to how an experienced player thinks. It ignores how long the
     player must save first, so it can wait a long time for a big purchase.
+
+    With no income the player can never save up, so only what they can
+    afford right now is considered.
     """
 
     name = "best payback"
@@ -118,6 +121,11 @@ class BestPayback(Strategy):
     def choose(
         self, generators: Sequence[Generator], player: Player
     ) -> Generator | None:
+        if player.income(generators) == 0:
+            affordable = [g for g in generators if player.can_afford(g)]
+            if affordable:
+                generators = affordable
+
         def payback(generator: Generator) -> float:
             return generator.payback_seconds(player.count(generator))
 

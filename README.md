@@ -6,8 +6,8 @@ The goal: describe your upgrades and income in a config file, simulate a
 player, and see how long each stage takes and where progress stalls, before
 you build any of it in a game engine.
 
-**Status: early.** Cost curves, generators and a player model exist so far.
-There is no simulation loop yet. See the roadmap.
+**Status: early.** You can describe a game in Python and simulate a player
+through it. Config files and a command line come next. See the roadmap.
 
 ## What works today
 
@@ -77,6 +77,36 @@ with each shows how much a player's choices change the pace. Ties go to the
 generator listed first, so results are repeatable. Write your own by
 subclassing `Strategy` and defining `choose`.
 
+### Running a simulation
+
+`simulate` plays the game forward: it asks the strategy what to buy, waits
+until the player can afford it, buys it and records the time.
+
+```python
+from idlesim import BestPayback, CheapestFirst, Player, simulate
+
+for strategy in (CheapestFirst(), BestPayback()):
+    run = simulate([farm, mine], strategy, Player(balance=10), until_income=500)
+    gap, purchase = run.longest_wait()
+    print(strategy.name, run.time_to_income(500), len(run.purchases), gap)
+```
+
+With the farm and mine above, best payback reaches 500 a second after about
+522 seconds and 47 purchases. Cheapest first takes about 589 seconds and 51
+purchases, as it keeps buying farms that are cheap but slow to pay back.
+Both end up waiting close to a minute between late purchases, which is the
+kind of slowdown a designer would want to see before players do.
+
+A run stops at a time limit (`until_seconds`), an income goal
+(`until_income`), when the next purchase can never be afforded, or after
+`max_purchases`. `run.stop_reason` says which. Reports on a run:
+
+| Method | Answers |
+| --- | --- |
+| `time_to_income(x)` | When did income first reach `x` a second? |
+| `time_to_own(name, n)` | When did the player own `n` of a generator? |
+| `longest_wait()` | The longest gap between two purchases |
+
 ## Running the tests
 
 Python 3.10 or newer, no other packages needed.
@@ -90,7 +120,7 @@ python -m unittest
 - [x] Cost curves
 - [x] Generators and income per second
 - [x] A player model with buying strategies (cheapest first, best payback)
-- [ ] The simulation loop and time-to-reach reports
+- [x] The simulation loop and time-to-reach reports
 - [ ] Config files, so a game is described as data
 - [ ] Command-line interface
 - [ ] Stall detection: flag stages where the wait between purchases is too long

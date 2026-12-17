@@ -88,6 +88,13 @@ class BestPaybackTests(unittest.TestCase):
         player = Player(owned={"mine": 2})
         self.assertIs(BestPayback().choose(GENERATORS, player), FARM)
 
+    def test_with_no_income_only_considers_what_it_can_afford(self):
+        # The mine pays back faster but 10 coins and no income never reach it.
+        self.assertIs(BestPayback().choose(GENERATORS, Player(balance=10)), FARM)
+        # With income coming in, saving up for the mine is fine.
+        player = Player(balance=10, owned={"farm": 1})
+        self.assertIs(BestPayback().choose(GENERATORS, player), MINE)
+
     def test_ties_go_to_the_first_listed(self):
         a = Generator("a", LinearCost(base=10), income=1)
         b = Generator("b", LinearCost(base=20), income=2)
